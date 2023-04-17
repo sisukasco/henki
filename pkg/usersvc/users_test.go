@@ -51,7 +51,7 @@ func TestGettingUsersSignedUpNDaysAgoOneRec(t *testing.T) {
 func insertUser(daysBack int32) (*db.InsertUserCustomParams, error) {
 	ctx := context.Background()
 
-	daysBackObj := time.Now().AddDate(0, 0, int(-1*daysBack)).Add(-1 * time.Duration(rand.Intn(12)) * time.Hour)
+	daysBackObj := time.Now().AddDate(0, 0, int(-1*daysBack)).Add(-1 * time.Duration(rand.Intn(12)) * time.Minute)
 
 	userRec := db.InsertUserCustomParams{
 		ID:        faker.RandomString(8),
