@@ -24,6 +24,15 @@ func (q *Queries) BanUser(ctx context.Context, id string) error {
 	return err
 }
 
+const clearUserTable = `-- name: ClearUserTable :exec
+TRUNCATE users RESTART IDENTITY
+`
+
+func (q *Queries) ClearUserTable(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, clearUserTable)
+	return err
+}
+
 const confirmUserEmail = `-- name: ConfirmUserEmail :exec
 UPDATE users 
 SET 
