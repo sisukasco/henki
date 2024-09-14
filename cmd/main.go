@@ -2,15 +2,18 @@ package main
 
 import (
 	"fmt"
-	"github.com/sisukasco/henki/api"
-	"github.com/sisukasco/henki/pkg/version"
 	"log"
 	"os"
+
+	"github.com/sisukasco/henki/api"
+	"github.com/sisukasco/henki/pkg/version"
 
 	"github.com/sisukasco/commons/conf"
 
 	"github.com/knadh/koanf"
 	"github.com/spf13/pflag"
+
+	"github.com/sisukasco/commons/crypto"
 )
 
 func main() {
@@ -34,6 +37,8 @@ func main() {
 		showUsers(confx.Konf)
 	case "migrate":
 		doMigration(confx)
+	case "keys":
+		generateKeys()
 	}
 }
 
@@ -50,4 +55,13 @@ func startServer(konf *koanf.Koanf) error {
 
 func showVersion() {
 	fmt.Printf("Henki version %s Build %s\n", version.Version, version.BuildTime)
+}
+
+func generateKeys() {
+	keys := crypto.GeneratePKCKeys()
+
+	fmt.Printf("\n\nKey in Henki Config:\n %s \nKeyin your App:\n%s\n",
+		keys.PublicKey,
+		keys.PrivateKey)
+
 }
