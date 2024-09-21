@@ -3,6 +3,7 @@ package client_api
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 
 	"github.com/sisukasco/commons/crypto"
@@ -31,23 +32,27 @@ func (ca *ClientApi) VerifyClientRequest(clientName string, r *http.Request, mes
 	if err != nil {
 		return http_utils.ForbiddenError("Signature is required for this request")
 	}
-
+	log.Printf("VerifyClientRequest clientName %s", clientName)
 	clientKey := "apiClients." + clientName
 
 	if !ca.svc.Konf.Exists(clientKey) {
+		log.Printf("VerifyClientRequest config client key does not exist. %v", clientKey)
 		return http_utils.ForbiddenError("Client name is not recognised " + clientName)
 	}
 
 	verificationKey := ca.svc.Konf.String(clientKey + ".verificationKey")
 	if len(verificationKey) < 5 {
-		return errors.New("Client Signature is not set. ")
+		log.Printf("verificationKey is empty! ")
+		return errors.New("client signature is not set. ")
 	}
 
 	err = crypto.VerifySignature(message, verificationKey, signx)
 	if err != nil {
-		return http_utils.ForbiddenError("Bad signature for this request")
+		log.Printf("VerifySignature failed. verificationKey %v ", verificationKey)
+		return http_utils.ForbiddenError("Bad signature for this request").WithInternalError(err)
 	}
 
+	log.Printf("VerifyClientRequest success.")
 	return nil
 }
 
