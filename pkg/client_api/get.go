@@ -48,11 +48,10 @@ func (ca *ClientApi) VerifyClientRequest(clientName string, r *http.Request, mes
 
 	err = crypto.VerifySignature(message, verificationKey, signx)
 	if err != nil {
-		log.Printf("VerifySignature failed. verificationKey %v ", verificationKey)
+		log.Printf("VerifySignature failed.")
 		return http_utils.ForbiddenError("Bad signature for this request").WithInternalError(err)
 	}
 
-	log.Printf("VerifyClientRequest success.")
 	return nil
 }
 
