@@ -51,6 +51,15 @@ deploy_docker:
       - source ./version
       - mkdir -p ./deploy/migrations
       - cp ./pkg/db/migrations/* ./deploy/migrations
+      # Refuse to overwrite a released image (GitLab simfatic/dockform#39): bump the version first.
+      - |
+        if out=$(DOCKER_CLI_EXPERIMENTAL=enabled docker manifest inspect registry.gitlab.com/sisukasco/henki:$VERSION 2>&1); then
+          echo "registry.gitlab.com/sisukasco/henki:$VERSION already exists in the registry. Bump the version before merging to main."
+          exit 1
+        elif ! echo "$out" | grep -qiE 'no such manifest|manifest unknown|not found'; then
+          echo "Could not check the registry for registry.gitlab.com/sisukasco/henki:$VERSION: $out"
+          exit 1
+        fi
       - docker build -t registry.gitlab.com/sisukasco/henki -t registry.gitlab.com/sisukasco/henki:$VERSION ./deploy
       - docker push registry.gitlab.com/sisukasco/henki --all-tags
       - echo "deployed "
