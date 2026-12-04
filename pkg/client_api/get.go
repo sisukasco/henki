@@ -20,6 +20,12 @@ type GetUserResponse struct {
 	Email     string `json:"email"`
 	FirstName string `json:"first_name"`
 	LastName  string `json:"last_name"`
+	// EmailConfirmed is true when the user has proved the address is theirs:
+	// by the link in the confirmation email, or by signing up with Google.
+	// A client that acts on the address without the user asking, such as a
+	// form that starts emailing its owner, must look at it first
+	// (simfatic/dockform#83).
+	EmailConfirmed bool `json:"email_confirmed"`
 }
 
 func (ca *ClientApi) GetUser(w http.ResponseWriter, r *http.Request) {
@@ -78,9 +84,10 @@ func (ca *ClientApi) handleGetUser(w http.ResponseWriter,
 	}
 
 	resp := &GetUserResponse{
-		Email:     user.Email,
-		FirstName: user.FirstName,
-		LastName:  user.LastName,
+		Email:          user.Email,
+		FirstName:      user.FirstName,
+		LastName:       user.LastName,
+		EmailConfirmed: user.ConfirmedAt.Valid,
 	}
 
 	return resp, nil
